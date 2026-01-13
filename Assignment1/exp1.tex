@@ -1,0 +1,255 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath} % Required for 'align' and mathematical formatting
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{parskip}
+\graphicspath{{../Images/}}
+
+\title{Assignment 1}
+\author{Allen Joseph Jose}
+\date{\today}
+\begin{document}
+
+\begin{center}
+    
+    \LARGE
+    \bfseries
+    
+EE517: ANALOG IC DESIGN LAB
+\vspace{.5cm}
+
+Experiment 1
+\vspace{.5cm}
+
+Study of NMOS and PMOS characteristic 
+and model extraction at 180 nm technology
+node.
+
+\begin{figure}[h]
+  \centering
+\includegraphics[width=0.65\textwidth]{logo.png}
+\end{figure}
+
+\normalfont
+\textit{Submitted by}
+
+Allen Joseph Jose\\
+Roll no: 254102403\\
+EEE VLSI \& Nanoelectronics
+
+\end{center}
+\normalsize
+
+\newpage
+\tableofcontents
+
+\newpage
+\section{OBJECTIVE OF THE EXPERIMENT}
+To perform graphical analysis of MOSFET plots and extract parameters like 
+transconductance, threshold voltage, early voltage, channel length modulation parameter,
+output impedance, and process transconductance parameter out of them.
+
+\section{THEORY}
+The Metal-Oxide-Semiconductor Field-Effect Transistor (MOSFET) operates as a voltage-controlled switch. It has three terminals: Gate (G), Source (S), and Drain (D). The current flow between the Source and Drain is controlled by the voltage applied to the Gate.
+
+\subsection{NMOS Transistor (N-Channel)}
+In an NMOS transistor, the majority carriers are electrons. The source and drain are n-type regions situated in a p-type substrate.
+When a positive voltage $V_{GS}$ is applied to the Gate (relative to the Source) that exceeds the threshold voltage $V_{th}$, an inversion layer of electrons forms, creating a channel for current ($I_D$) to flow.
+
+The operation is divided into three regions based on the terminal voltages:
+
+\begin{enumerate}
+    \item \textbf{Cut-off Region} ($V_{GS} < V_{th}$):\\
+    The transistor is OFF. There is no channel, and essentially zero current flows.
+    \begin{equation}
+        I_D = 0
+    \end{equation}
+    
+    \item \textbf{Triode (Linear) Region} ($V_{GS} \geq V_{th}$ and $V_{DS} < V_{GS} - V_{th}$):\\
+    The transistor acts like a voltage-controlled resistor.
+    \begin{equation}
+        I_D = \mu_n C_{ox} \frac{W}{L} \left[ (V_{GS} - V_{th})V_{DS} - \frac{1}{2}V_{DS}^2 \right]
+    \end{equation}
+    
+    \item \textbf{Saturation Region} ($V_{GS} \geq V_{th}$ and $V_{DS} \geq V_{GS} - V_{th}$):\\
+    The channel pinches off at the drain end. The current becomes constant (independent of $V_{DS}$ ideally).
+    \begin{equation}
+        I_D = \frac{1}{2} \mu_n C_{ox} \frac{W}{L} (V_{GS} - V_{th})^2 (1 + \lambda V_{DS})
+    \end{equation}
+    \textit{Note: $\lambda$ represents the channel-length modulation parameter.}
+\end{enumerate}
+
+\subsection{PMOS Transistor (P-Channel)}
+In a PMOS transistor, the majority carriers are holes. The source and drain are p-type regions in an n-type substrate (or N-well). 
+The PMOS turns ON when the Gate voltage is lower than the Source voltage. We typically use the Source-to-Gate voltage ($V_{SG}$) and absolute threshold voltage $|V_{th}|$ for clarity.
+
+
+The governing equations for PMOS are:
+
+\begin{enumerate}
+    \item \textbf{Cut-off Region} ($V_{SG} < |V_{th}|$):\\
+    The transistor is OFF.
+    \begin{equation}
+        I_D = 0
+    \end{equation}
+    
+    \item \textbf{Triode (Linear) Region} ($V_{SG} \geq |V_{th}|$ and $V_{SD} < V_{SG} - |V_{th}|$):
+    \begin{equation}
+        I_D = \mu_p C_{ox} \frac{W}{L} \left[ (V_{SG} - |V_{th}|)V_{SD} - \frac{1}{2}V_{SD}^2 \right]
+    \end{equation}
+    
+    \item \textbf{Saturation Region} ($V_{SG} \geq |V_{th}|$ and $V_{SD} \geq V_{SG} - |V_{th}|$):
+    \begin{equation}
+        I_D = \frac{1}{2} \mu_p C_{ox} \frac{W}{L} (V_{SG} - |V_{th}|)^2 (1 + \lambda V_{SD})
+    \end{equation}
+\end{enumerate}
+
+
+
+\section{MOSFET PARAMETERS}
+\subsection{DC Parameters}
+% --- DC Parameters ---
+
+\subsubsection{Transconductance ($g_m$)}
+Transconductance represents the sensitivity of the drain current to changes in the gate-source voltage. It is a key figure of merit for amplification. In the saturation region, it can be expressed in three equivalent forms:
+\begin{align}
+    g_m &= \mu_n C_{ox} \frac{W}{L} (V_{GS} - V_{th}) \\
+    g_m &= \sqrt{2 \mu_n C_{ox} \frac{W}{L} I_D} \\
+    g_m &= \frac{2I_D}{V_{GS} - V_{th}}
+\end{align}
+where $V_{GS} - V_{th}$ is the overdrive voltage ($V_{OV}$).
+
+\subsubsection{Threshold Voltage ($V_{th}$)}
+The threshold voltage is the minimum gate voltage required to create a conductive inversion layer. It is affected by the source-to-body voltage ($V_{SB}$) via the Body Effect:
+\begin{equation}
+    V_{th} = V_{th0} + \gamma \left( \sqrt{|2\phi_F + V_{SB}|} - \sqrt{|2\phi_F|} \right)
+\end{equation}
+where $V_{th0}$ is the threshold voltage at zero substrate bias, $\gamma$ is the body effect coefficient, and $\phi_F$ is the Fermi potential.
+
+\subsubsection{Early Voltage ($V_A$)}
+The Early Voltage (often denoted as $V_A$ in analogy with BJTs) describes the dependence of $I_D$ on $V_{DS}$ in the saturation region due to channel length modulation. It represents the extrapolation of the $I_D$-$V_{DS}$ curves to the point where they intercept the voltage axis.
+\begin{equation}
+    V_A \approx \frac{1}{\lambda}
+\end{equation}
+Ideally, the output resistance $r_o$ relates to the Early Voltage by:
+\begin{equation}
+    r_o \approx \frac{V_A}{I_D}
+\end{equation}
+
+\subsubsection{Channel Length Modulation Parameter ($\lambda$)}
+As $V_{DS}$ increases, the effective channel length decreases, causing $I_D$ to increase slightly. This is modeled by the parameter $\lambda$, which is inversely proportional to the channel length $L$:
+\begin{equation}
+    \lambda \propto \frac{1}{L}
+\end{equation}
+The modified current equation in saturation becomes:
+\begin{equation}
+    I_D \propto (V_{GS} - V_{th})^2 (1 + \lambda V_{DS})
+\end{equation}
+
+% --- AC Parameters ---
+
+\subsection{AC Parameters}
+
+\subsubsection{Voltage Gain ($A_v$)}
+The intrinsic voltage gain of a MOSFET represents the maximum amplification possible with a single transistor acting as a current source load. It is the product of transconductance and output resistance:
+\begin{equation}
+    A_v = -g_m r_o = -\frac{2V_A}{V_{GS} - V_{th}}
+\end{equation}
+For a specific amplifier topology (e.g., Common Source with load $R_D$), the gain is typically:
+\begin{equation}
+    A_v = -g_m (r_o \parallel R_D)
+\end{equation}
+
+
+
+\subsubsection{Unity Gain Frequency ($f_T$)}
+The unity gain frequency (or transit frequency) is the frequency at which the short-circuit current gain drops to 1. It represents the speed limit of the transistor:
+\begin{equation}
+    f_T = \frac{g_m}{2\pi (C_{gs} + C_{gd})}
+\end{equation}
+where $C_{gs}$ is the gate-source capacitance and $C_{gd}$ is the gate-drain capacitance.
+
+\subsubsection{3-dB Cutoff Frequency ($f_c$)}
+The 3-dB cutoff frequency determines the bandwidth of the amplifier. For a simple common-source stage, it is determined by the dominant pole formed by the output resistance and load capacitance ($C_L$):
+\begin{equation}
+    f_c = \frac{1}{2\pi (r_o \parallel R_D) C_L}
+\end{equation}
+In high-frequency analysis involving the Miller Effect, the input pole may also limit bandwidth:
+\begin{equation}
+    f_{in} = \frac{1}{2\pi R_{sig} [C_{gs} + C_{gd}(1 + |A_v|)]}
+\end{equation}
+
+\section{CIRCUIT DIAGRAMS}
+
+\section{ANALYSIS OF NMOS}
+\subsection{DC Analysis}
+\subsubsection{Find V\textsubscript{th} for W/L ratio of 2:1 and check the variation 
+of V\textsubscript{th} by varying L from 180nm to 900nm in steps of 180nm in a single 
+plot window.}
+\includegraphics[width=1.2\textwidth]{Assignment1/nmos_Q1_b.png}
+
+
+\subsubsection{Find the I\textsubscript{d} for a W/L ratio of 2:1 and check the variation of the I\textsubscript{d} by fixing the W/L ratio
+of 2:1 and multiplying the device with multiplication factor of 2,3,4 and 5.}
+\includegraphics[width=1.2\textwidth]{Assignment1/nmos_Q2.png}
+
+\subsubsection{Find the OFF-state current by choosing the width as 1440nm and length to be minimum.
+Vary the length of MOSFET from 180nm to 1080nm in steps of 180nm and observe the
+effect of OFF state current in single plot window.}
+\includegraphics[width=1.2\textwidth]{Assignment1/nmos_Q3.png}
+
+\subsubsection{Plot the gm/ID vs VGS plot by keeping the length minimum and varying the width from
+360nm to 720nm in steps of 180nm. Mark out the subthreshold, saturation, and triode region
+in the graph. Build the theoretical reasons for the things observed in the graph.}
+\includegraphics[width=1.2\textwidth]{Assignment1/nmos_Q4_b.png}
+
+\subsubsection{Plot the transconductance vs VGS graph by choosing the length to be minimum and varying
+the width from 360nm to 720nm in steps of 90nm. Mark all the regions in the graph.
+Maintain the step size of VGS to be small; otherwise, you might get discontinuities in the
+transconductance graph.}
+\includegraphics[width=1.2\textwidth]{Assignment1/nmos_Q5.png}
+
+\subsubsection{Plot the Id vs VDS by varying VGS from 0V to VDD, choosing W and L as per your
+convenience.}
+\includegraphics[width=1.2\textwidth]{Assignment1/nmos_Q6.png}
+
+\subsubsection{Extract the value of channel length modulation coefficient and small signal source to drain
+resistance rds for a fixed VDS value provided that the MOSFET is operating in the saturation
+region.}
+\subsubsection{Find the process transconductance parameter Kn’.}
+
+\subsection{AC Analysis}
+\subsubsection{Intrinsic Gain (Av)}
+\subsubsection{Unity gain frequency (Ft)}
+\subsubsection{3-db gain frequency (Fc)}
+
+\section{ANALYSIS OF PMOS}
+\subsection{DC Analysis}
+\subsubsection{Find V\textsubscript{th} for W/L ratio of 2:1 and check the variation of V\textsubscript{th} by varying L from 180nm to
+900nm in steps of 180nm in a single plot window.}
+\subsubsection{Find the I\textsubscript{d} for a W/L ratio of 2:1 and check the variation of the I\textsubscript{d} by fixing the W/L ratio
+of 2:1 and multiplying the device with multiplication factor of 2,3,4 and 5.}
+\subsubsection{Find the OFF-state current by choosing the width as 1440nm and length to be minimum.
+Vary the length of MOSFET from 180nm to 1080nm in steps of 180nm and observe the
+effect of OFF state current in single plot window.}
+\subsubsection{Plot the gm/ID vs VGS plot by keeping the length minimum and varying the width from
+360nm to 720nm in steps of 180nm. Mark out the subthreshold, saturation, and triode region
+in the graph. Build the theoretical reasons for the things observed in the graph.}
+\subsubsection{Plot the transconductance vs VGS graph by choosing the length to be minimum and varying
+the width from 360nm to 720nm in steps of 90nm. Mark all the regions in the graph.
+Maintain the step size of VGS to be small; otherwise, you might get discontinuities in the
+transconductance graph.}
+\subsubsection{Plot the Id vs VDS by varying VGS from 0V to VDD, choosing W and L as per your
+convenience.}
+\subsubsection{Extract the value of channel length modulation coefficient and small signal source to drain
+resistance rds for a fixed VDS value provided that the MOSFET is operating in the saturation
+region.}
+\subsubsection{Find the process transconductance parameter Kn’.}
+
+\subsection{AC Analysis}
+\subsubsection{Intrinsic Gain (Av)}
+\subsubsection{Unity gain frequency (Ft)}
+\subsubsection{3-db gain frequency (Fc)}
+\section{CONCLUSION}
+\end{document}
